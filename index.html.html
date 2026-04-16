@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyPaisa Iftar Bill Splitter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center">
+    <div id="banner" class="bg-green-500 text-white text-center py-4 w-full text-2xl font-bold"></div>
+    <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md mt-8">
+        <h1 class="text-2xl font-bold text-center mb-6 text-green-600">EasyPaisa Bill Splitter</h1>
+        <form id="billForm">
+            <div class="mb-4">
+                <label for="totalBill" class="block text-gray-700">Total Bill (PKR)</label>
+                <input type="number" id="totalBill" class="w-full px-3 py-2 border rounded-lg" required>
+            </div>
+            <div class="mb-4">
+                <label for="taxRate" class="block text-gray-700">Restaurant Tax/Tip Rate</label>
+                <select id="taxRate" class="w-full px-3 py-2 border rounded-lg" required>
+                    <option value="5">5%</option>
+                    <option value="16">16%</option>
+                    <option value="20">20%</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label for="numFriends" class="block text-gray-700">Number of Friends</label>
+                <input type="number" id="numFriends" class="w-full px-3 py-2 border rounded-lg" required>
+            </div>
+            <div class="mb-4">
+                <label for="phoneNumber" class="block text-gray-700">EasyPaisa Phone Number</label>
+                <input type="text" id="phoneNumber" class="w-full px-3 py-2 border rounded-lg" placeholder="03XXXXXXXXX" required>
+            </div>
+            <button type="submit" class="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600">Calculate & Request</button>
+        </form>
+        <div id="errorMessage" class="mt-4 text-red-500 hidden"></div>
+        <div id="result" class="mt-4 hidden">
+            <h2 class="text-lg font-bold mb-2">Each friend owes:</h2>
+            <ul id="splitList" class="list-disc list-inside"></ul>
+        </div>
+    </div>
+
+    <script>
+        // Calculate days until Eid (assuming Eid is on April 30, 2026)
+        const eidDate = new Date('2026-04-30');
+        const today = new Date();
+        const daysLeft = Math.ceil((eidDate - today) / (1000 * 60 * 60 * 24));
+        document.getElementById('banner').textContent = `Only ${daysLeft} Days left until Eid!`;
+
+        document.getElementById('billForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const totalBill = parseFloat(document.getElementById('totalBill').value);
+            const taxRate = document.getElementById('taxRate').value;
+            const numFriends = parseInt(document.getElementById('numFriends').value);
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const errorDiv = document.getElementById('errorMessage');
+            const resultDiv = document.getElementById('result');
+            const splitList = document.getElementById('splitList');
+
+            errorDiv.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+            splitList.innerHTML = '';
+
+            // Check phone number with RegExp
+            const phoneRegex = /^03\d{9}$/;
+            if (!phoneRegex.test(phoneNumber)) {
+                errorDiv.textContent = 'Invalid phone number. Must start with 03 and be 11 digits.';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            let multiplier;
+            // Switch for tax rate
+            switch (taxRate) {
+                case '5':
+                    multiplier = 1.05;
+                    break;
+                case '16':
+                    multiplier = 1.16;
+                    break;
+                case '20':
+                    multiplier = 1.20;
+                    break;
+                default:
+                    multiplier = 1;
+            }
+
+            try {
+                if (numFriends === 0) {
+                    throw new Error('Cannot split a bill with 0 people');
+                }
+                const totalWithTax = totalBill * multiplier;
+                const amountPerFriend = totalWithTax / numFriends;
+
+                // For loop to generate list
+                for (let i = 1; i <= numFriends; i++) {
+                    const li = document.createElement('li');
+                    li.textContent = `Friend ${i}: PKR ${amountPerFriend.toFixed(2)}`;
+                    splitList.appendChild(li);
+                }
+                resultDiv.classList.remove('hidden');
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
